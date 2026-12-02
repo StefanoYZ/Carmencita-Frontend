@@ -60,10 +60,23 @@ test('flujo local completo: carga 3D validada, salida, cobro y entrega', async (
   await page.getByRole('checkbox', { name: 'Confirmo que el cobro fue recibido y verificado.' }).check();
   await page.getByRole('button', { name: 'Registrar cobro recibido', exact: true }).click();
   await expect(page.getByText(/AGENCY · CASH · APPROVED/)).toBeVisible();
+  const updatedContact = await request.patch(`${api}/clients/${clientId}`, { headers: route.headers,
+    data: { fullName: 'Receptor de carga sintético', phone: '000000009', email: null } });
+  expect(updatedContact.status()).toBe(200);
   await page.getByLabel('DNI de quien recoge', { exact: true }).fill(document);
   await page.getByLabel('Nombre de quien recoge', { exact: true }).fill('Receptor de carga sintético');
-  await page.getByLabel('Teléfono de quien recoge', { exact: true }).fill('000000000');
+  await page.getByLabel('Teléfono de quien recoge', { exact: true }).fill('000000009');
   await page.getByLabel('Clave para confirmar entrega', { exact: true }).fill('1234');
+  const invalidPhone = page.waitForResponse((r) => r.url() === `${api}/shipments/${shipment.shipmentId}/delivery` && r.request().method() === 'POST');
   await page.getByRole('button', { name: 'Confirmar entrega validada', exact: true }).click();
+  expect((await invalidPhone).status()).toBe(422);
+  await expect(page.getByRole('alert')).toContainText('Los datos de validación no coinciden.');
+  // The master contact changed, but this shipment must still use its original phone.
+  await page.getByLabel('Teléfono de quien recoge', { exact: true }).fill('000000000');
+  const validPhone = page.waitForResponse((r) => r.url() === `${api}/shipments/${shipment.shipmentId}/delivery` && r.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Confirmar entrega validada', exact: true }).click();
+  const delivery = await validPhone;
+  expect(delivery.status()).toBe(200);
+  expect((await delivery.json()).receiverPhone).toBe('000000000');
   await expect(page.getByText(/Entrega confirmada: Receptor de carga sintético/)).toBeVisible();
 });
