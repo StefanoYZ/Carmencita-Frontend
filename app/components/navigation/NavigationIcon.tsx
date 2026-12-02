@@ -1,5 +1,5 @@
 interface NavigationIconProps {
-  name: 'users' | 'permissions' | 'agencies';
+  name: 'users' | 'permissions' | 'agencies' | 'clients';
 }
 
 export function NavigationIcon({ name }: NavigationIconProps) {

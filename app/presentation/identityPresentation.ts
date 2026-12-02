@@ -21,11 +21,15 @@ const PERMISSION_LABELS: Record<string, string> = {
   AGENCIES_UPDATE: 'Actualizar agencias',
   AGENCIES_ASSIGN_ADMIN: 'Asignar administrador de agencia',
   AGENCIES_CHANGE_STATUS: 'Activar y desactivar agencias',
+  CLIENTS_READ: 'Buscar clientes',
+  CLIENTS_CREATE: 'Registrar clientes y consultar RENIEC',
+  CLIENTS_UPDATE: 'Actualizar contactos de clientes',
+  DESTINATIONS_READ: 'Consultar destinos disponibles',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions' | 'agencies';
+export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients';
 
 export interface UserViewModel {
   id: number;

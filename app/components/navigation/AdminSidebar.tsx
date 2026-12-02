@@ -13,6 +13,7 @@ const navigationItems: Array<{ id: AdminSection; label: string; description: str
   { id: 'users', label: 'Usuarios', description: 'Cuentas internas' },
   { id: 'permissions', label: 'Perfiles y permisos', description: 'Accesos del sistema' },
   { id: 'agencies', label: 'Agencias', description: 'Organización y usuarios' },
+  { id: 'clients', label: 'Clientes y destinos', description: 'Contactos e identidad' },
 ];
 
 function getInitials(user: AuthUser | null): string {
@@ -30,7 +31,11 @@ export function AdminSidebar({ activeSection, user, onSectionChange, onLogout }:
       </div>
 
       <nav className="admin-sidebar__nav" aria-label="Secciones de administración">
-        {navigationItems.filter((item) => item.id !== 'agencies' || user?.permissions.includes('AGENCIES_READ')).map((item) => (
+        {navigationItems.filter((item) => {
+          if (item.id === 'agencies') return user?.permissions.includes('AGENCIES_READ');
+          if (item.id === 'clients') return user?.permissions.some((permission) => ['CLIENTS_READ', 'CLIENTS_CREATE', 'CLIENTS_UPDATE', 'DESTINATIONS_READ'].includes(permission));
+          return true;
+        }).map((item) => (
           <button
             className={`sidebar-link ${activeSection === item.id ? 'sidebar-link--active' : ''}`}
             key={item.id}
