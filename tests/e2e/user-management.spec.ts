@@ -27,10 +27,10 @@ test('cambia el perfil operativo de una cuenta existente', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Perfil actualizado correctamente.' })).toBeVisible();
 });
 
-test('muestra el bloqueo de asignación de permisos del contrato actual', async ({ page }) => {
+test('muestra la protección del administrador global', async ({ page }) => {
   await page.getByRole('button', { name: 'Perfiles y permisos' }).click();
   await expect(page.getByRole('heading', { name: 'Perfiles y permisos' })).toBeVisible();
-  await expect(page.getByText('La asignación de permisos no está disponible por ahora.')).toBeVisible();
+  await expect(page.getByText('El perfil del administrador global no puede modificarse desde esta pantalla.')).toBeVisible();
   for (const technicalLabel of ['ADMIN', 'USERS_CREATE', 'GET /users', 'PUT', 'DELETE', 'API', 'backend']) {
     await expect(page.getByText(technicalLabel, { exact: true })).toHaveCount(0);
   }

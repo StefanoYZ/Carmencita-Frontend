@@ -16,7 +16,7 @@ export function PermissionProfilesSection({ roles, isLoading }: PermissionProfil
 
       <article className="card">
         <div className="card-heading"><div><h2>Perfiles disponibles</h2><p>La configuración de accesos se mantiene protegida.</p></div></div>
-        <div className="alert alert--info" role="status">La asignación de permisos no está disponible por ahora.</div>
+        <div className="alert alert--info" role="status">El perfil del administrador global no puede modificarse desde esta pantalla.</div>
         {isLoading ? <p className="loading" role="status">Cargando perfiles...</p> : <div className="role-grid">{roles.map((role) => <RoleCard key={role.id} role={role} />)}</div>}
       </article>
     </section>

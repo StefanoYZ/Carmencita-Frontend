@@ -6,12 +6,14 @@ const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
+  readonly retryAfter: number | null;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, retryAfter: number | null = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -51,7 +53,8 @@ async function parseResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const error = getErrorMessage(payload, `La solicitud no pudo completarse (${response.status}).`);
-    throw new ApiError(error.message, response.status, error.code);
+    const retryAfter = Number(response.headers.get('Retry-After'));
+    throw new ApiError(error.message, response.status, error.code, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null);
   }
 
   if (response.status === 204) return undefined as T;
@@ -114,5 +117,6 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 }
 
 export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.retryAfter) return `${error.message} Reintenta en ${error.retryAfter} segundos.`;
   return error instanceof Error ? error.message : fallback;
 }

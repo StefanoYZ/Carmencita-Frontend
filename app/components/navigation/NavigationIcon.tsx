@@ -1,8 +1,11 @@
 interface NavigationIconProps {
-  name: 'users' | 'permissions';
+  name: 'users' | 'permissions' | 'agencies';
 }
 
 export function NavigationIcon({ name }: NavigationIconProps) {
+  if (name === 'agencies') {
+    return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h18M5 21V6l7-3 7 3v15M9 21v-5h6v5M9 8h1m4 0h1M9 12h1m4 0h1" /></svg>;
+  }
   if (name === 'permissions') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
