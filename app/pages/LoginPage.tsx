@@ -91,6 +91,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
               {isSubmitting ? 'Validando acceso...' : 'Ingresar'}
             </button>
           </form>
+          <p><a href="/cotizar">Cotizar sin cuenta</a></p>
         </div>
       </section>
     </main>
