@@ -18,10 +18,11 @@ test('recojo real: solicitud y transiciones autorizadas sin saltos',async({page,
   const response=page.waitForResponse((r)=>r.url()===`${api}/pickups`&&r.request().method()==='POST');
   await page.getByRole('button',{name:'Registrar solicitud de recojo',exact:true}).click();
   const created=await response;expect(created.status()).toBe(201);const pickup=await created.json();
+  const selectedPickup=page.getByRole('region',{name:`Recojo ${pickup.pickupCode}`,exact:true});
   await expect(page.getByRole('status')).toHaveText('Solicitud de recojo actualizada.');
   for(const target of ['ACCEPTED','EN_ROUTE','COLLECTED']){
     await page.getByRole('button',{name:`${target} ${pickup.pickupCode}`,exact:true}).click();
-    await expect(page.getByText(new RegExp(`${target} · Dirección sintética de recojo`))).toBeVisible();
+    await expect(selectedPickup.getByText(new RegExp(`${target} · Dirección sintética de recojo`))).toBeVisible();
   }
   await expect(page.getByRole('button',{name:`CANCELED ${pickup.pickupCode}`,exact:true})).toHaveCount(0);
 });

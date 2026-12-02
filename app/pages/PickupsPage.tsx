@@ -45,7 +45,7 @@ export function PickupsPage() {
         <option value="">Selecciona el motivo real antes de cancelar</option><option value="CLIENT_CANCELLED">Cancelado por el cliente</option>
         <option value="UNAVAILABLE">Servicio no disponible</option><option value="ADDRESS_NOT_FOUND">Dirección no encontrada</option>
       </select></label>}
-      {rows.map((p)=><section key={p.pickupId}><h3>{p.pickupCode}</h3>
+      {rows.map((p)=><section key={p.pickupId} aria-label={`Recojo ${p.pickupCode}`}><h3>{p.pickupCode}</h3>
       <p>{p.status} · {p.pickupAddress} · {p.contactPhone}</p>{canManage&&next[p.status]?.map((target)=>
         <button key={target} type="button" className="button button--secondary" disabled={busy||(target==='CANCELED'&&!cancellationReason)} onClick={()=>{void run(()=>request(`/pickups/${p.pickupId}/status`,{
           method:'POST',body:JSON.stringify({expectedStatus:p.status,status:target,...(target==='CANCELED'?{cancellationReason}:{})}),
