@@ -9,6 +9,8 @@ de datos antiguos ni validación real de proveedores externos.
 
 Las páginas públicas y el área interna se cargan bajo demanda mediante
 `React.lazy`/`Suspense`; tracking no descarga los módulos de gestión/carga/ML.
+Dentro del área interna, cada módulo también se solicita al abrirlo: acceder a
+Usuarios no descarga carga 3D, envíos, reclamos ni reportes.
 Esto reduce transferencia inicial, no acredita por sí solo ahorro energético o
 carbono. Se conserva la preferencia de movimiento reducido y no hay polling
 periódico de formularios, salud o modelos.
