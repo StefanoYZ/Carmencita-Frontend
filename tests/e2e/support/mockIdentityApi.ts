@@ -134,6 +134,9 @@ export async function mockIdentityApi(page: Page): Promise<void> {
       return;
     }
 
-    await route.continue();
+    await route.fulfill({
+      status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'RESOURCE_NOT_FOUND', message: 'Ruta no simulada.' } }),
+    });
   });
 }
