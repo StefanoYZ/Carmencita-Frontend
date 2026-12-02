@@ -72,7 +72,14 @@ test('reclamo real: vínculo, imagen privada, atención y compensación con role
   await page.getByRole('button',{name:'Cerrar sesión',exact:true}).last().click();
   await login(page,manager.username,'SyntheticBrowserPassword123');
   await page.getByRole('button',{name:`Abrir caso ${created.caseCode}`,exact:true}).click();
+  expect((await request.post(`${api}/agencies/${route.origin}/deactivate`,{headers:route.headers})).status()).toBe(200);
   await page.getByRole('checkbox',{name:'He revisado la evidencia y confirmado el pago real de esta compensación.'}).check();
+  const deniedResponse=page.waitForResponse((r)=>r.url().endsWith(`/resolutions/${rid}/verify`)&&r.request().method()==='POST');
+  await page.getByRole('button',{name:`Verificar compensación ${rid}`,exact:true}).click();
+  expect((await deniedResponse).status()).toBe(403);
+  await expect(page.getByRole('alert')).toContainText('La operación requiere una agencia activa.');
+  await expect(page.getByRole('heading',{name:`Resolución ${rid} · PENDING`,exact:true})).toBeVisible();
+  expect((await request.post(`${api}/agencies/${route.origin}/activate`,{headers:route.headers})).status()).toBe(200);
   await page.getByRole('button',{name:`Verificar compensación ${rid}`,exact:true}).click();
   await expect(page.getByRole('heading',{name:`Resolución ${rid} · VERIFIED`,exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Cerrar sesión',exact:true}).last().click();
