@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { PublicPersonFields } from '../components/management/PublicPersonFields';
 import { ShipmentCargoFields } from '../components/management/ShipmentCargoFields';
+import { AssistantGuide } from '../components/management/AssistantGuide';
 import { getApiErrorMessage } from '../services/apiClient';
 import { quoteDestinations } from '../services/quotesService';
 import { preregisterShipment } from '../services/shipmentsService';
@@ -49,6 +50,8 @@ export function PreRegistrationPage() {
   return <section className="management-section">
     <div className="section-intro"><h1>Pre-registro de envío</h1><p>Adelanta los datos; la agencia validará físicamente el envío antes de admitirlo.</p></div>
     {error && <div role="alert" className="alert alert--error">{error}</div>}
+    {!result && <AssistantGuide intent="PREREGISTER" draft={{...cargo,sender,receiver,deliveryPin,collectionMode,requestKey,
+      privacyAccepted,privacyNoticeVersion:'2026-12-02'}} />}
     {result ? <article className="card">
       <h2>Pre-registro creado</h2>
       <p>Código temporal: <strong>{result.preRegistrationCode}</strong></p>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { TariffManagement } from '../components/management/TariffManagement';
 import { CargoFields } from '../components/management/CargoFields';
+import { AssistantGuide } from '../components/management/AssistantGuide';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/apiClient';
 import { calculateQuote, quoteDestinations } from '../services/quotesService';
@@ -42,6 +43,7 @@ export function QuotesPage({ publicMode = false }: { publicMode?: boolean }) {
   return <section className="management-section">
     <div className="section-intro"><h1>Cotizar envío</h1><p>Ingresa la ruta y los datos físicos. La cotización no registra ni paga un envío.</p></div>
     {error && <div role="alert" className="alert alert--error">{error}</div>}
+    {publicMode && <AssistantGuide intent="QUOTE" draft={form} />}
     <article className="card"><h2>Ruta y carga</h2>
       <form onSubmit={submit}><fieldset disabled={busy} className="form-grid">
         <legend>Datos para cotizar</legend>
