@@ -35,6 +35,7 @@ const PERMISSION_LABELS: Record<string, string> = {
   PAYMENTS_CREATE: 'Registrar cobros y conciliar pagos',
   RECEIPTS_READ: 'Consultar y descargar comprobantes',
   RECEIPTS_ISSUE: 'Solicitar emisión de comprobantes',
+  DELIVERIES_CREATE: 'Recibir y entregar envíos en destino',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;

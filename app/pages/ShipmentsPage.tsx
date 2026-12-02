@@ -3,6 +3,7 @@ import { ClientPicker } from '../components/management/ClientPicker';
 import { ShipmentCargoFields } from '../components/management/ShipmentCargoFields';
 import { CollectionFields } from '../components/management/CollectionFields';
 import { ShipmentPayments } from '../components/management/ShipmentPayments';
+import { ShipmentDelivery } from '../components/management/ShipmentDelivery';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/apiClient';
 import { quoteDestinations } from '../services/quotesService';
@@ -109,6 +110,11 @@ export function ShipmentsPage() {
       // Refresh the selected shipment after collection changes its state/code or price lock.
       getShipment(selected.shipmentId)
         .then((updated) => setSelected((current) => current?.shipmentId === updated.shipmentId ? updated : current))
+        .catch((reason) => setError(getApiErrorMessage(reason, 'No se pudo actualizar el envío.')));
+    }} />}
+    {selected && <ShipmentDelivery key={`delivery-${selected.shipmentId}`} shipment={selected} onChange={() => {
+      setRevision((current) => current + 1);
+      getShipment(selected.shipmentId).then((updated) => setSelected((current) => current?.shipmentId === updated.shipmentId ? updated : current))
         .catch((reason) => setError(getApiErrorMessage(reason, 'No se pudo actualizar el envío.')));
     }} />}
     {selected && <article className="card"><h2>{selected.shipmentCode ?? selected.preRegistrationCode}</h2>
