@@ -5,6 +5,7 @@ import { collectInAgency, listPayments, reconcilePayment } from '../../services/
 import type { Payment, PaymentMethod } from '../../types/payments';
 import type { Shipment } from '../../types/shipments';
 import { CollectionFields } from './CollectionFields';
+import { ReceiptPanel } from './ReceiptPanel';
 
 export function ShipmentPayments({ shipment, onChange }: { shipment: Shipment; onChange: () => void }) {
   const { user } = useAuth();
@@ -62,6 +63,7 @@ export function ShipmentPayments({ shipment, onChange }: { shipment: Shipment; o
       {payment.paymentChannel} · {payment.paymentMethod} · {payment.paymentStatus} · S/ {Number(payment.amount).toFixed(2)}
       {canCollect && payment.paymentStatus === 'PENDING' && <button className="button button--secondary" type="button" disabled={busy}
         onClick={() => { void reconcile(payment.paymentId); }}>Conciliar intento {payment.paymentId}</button>}
+      {payment.paymentStatus === 'APPROVED' && <ReceiptPanel paymentId={payment.paymentId} />}
     </li>)}</ul> : <p>No hay intentos de pago registrados.</p>)}
     {canCollect && inScope && eligible && <form onSubmit={collect}><fieldset disabled={busy}>
       <legend>Registro de cobro</legend>

@@ -49,7 +49,7 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   });
 }
 
-async function parseResponse<T>(response: Response): Promise<T> {
+async function parseResponse<T>(response: Response, asBlob = false): Promise<T> {
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const error = getErrorMessage(payload, `La solicitud no pudo completarse (${response.status}).`);
@@ -58,7 +58,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
   }
 
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  return (asBlob ? response.blob() : response.json()) as Promise<T>;
 }
 
 let pendingRefresh: { version: number; promise: Promise<string> } | null = null;
@@ -96,7 +96,7 @@ export async function settlePendingRefresh(): Promise<void> {
   await pendingRefresh?.promise.catch(() => undefined);
 }
 
-export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, asBlob = false): Promise<T> {
   const originalToken = readAccessToken();
   const version = getSessionVersion();
   let response = await send(path, init);
@@ -104,7 +104,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   const isSessionOperation = ['/auth/login', '/auth/refresh', '/auth/logout'].includes(path.split('?')[0]);
   if (response.status === 401 && originalToken && !isSessionOperation) {
     // Never replay a request under a different login or revive a logged-out session.
-    if (getSessionVersion() !== version) return parseResponse<T>(response);
+    if (getSessionVersion() !== version) return parseResponse<T>(response, asBlob);
     if (readAccessToken() === originalToken) await refreshAccessToken();
     if (getSessionVersion() !== version) {
       throw new ApiError('La sesión cambió durante la solicitud.', 401);
@@ -113,8 +113,10 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     if (response.status === 401 && getSessionVersion() === version) clearAuthSession();
   }
 
-  return parseResponse<T>(response);
+  return parseResponse<T>(response, asBlob);
 }
+
+export const requestBlob = (path: string) => request<Blob>(path, {}, true);
 
 export async function requestPublic<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
