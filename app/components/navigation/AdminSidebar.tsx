@@ -16,6 +16,7 @@ const navigationItems: Array<{ id: AdminSection; label: string; description: str
   { id: 'clients', label: 'Clientes y destinos', description: 'Contactos e identidad' },
   { id: 'quotes', label: 'Cotización', description: 'Rutas, carga y tarifas' },
   { id: 'shipments', label: 'Envíos', description: 'Admisión y pre-registros' },
+  { id: 'loading', label: 'Carga y acomodo', description: 'Vehículos, órdenes y 3D' },
 ];
 
 function getInitials(user: AuthUser | null): string {
@@ -38,6 +39,7 @@ export function AdminSidebar({ activeSection, user, onSectionChange, onLogout }:
           if (item.id === 'clients') return user?.permissions.some((permission) => ['CLIENTS_READ', 'CLIENTS_CREATE', 'CLIENTS_UPDATE', 'DESTINATIONS_READ'].includes(permission));
           if (item.id === 'quotes') return user?.permissions.some((permission) => ['QUOTES_CREATE', 'TARIFFS_MANAGE'].includes(permission));
           if (item.id === 'shipments') return user?.permissions.some((permission) => ['SHIPMENTS_READ', 'SHIPMENTS_CREATE', 'SHIPMENTS_UPDATE', 'SHIPMENTS_CANCEL'].includes(permission));
+          if (item.id === 'loading') return user?.permissions.includes('LOAD_ORDERS_READ');
           return true;
         }).map((item) => (
           <button
