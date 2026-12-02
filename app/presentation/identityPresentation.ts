@@ -40,6 +40,8 @@ const PERMISSION_LABELS: Record<string, string> = {
   LOAD_ORDERS_MANAGE: 'Gestionar carga y salida',
   LOAD_TRAIN: 'Registrar correcciones de entrenamiento',
   TRUCKS_MANAGE: 'Administrar vehículos',
+  ML_READ: 'Consultar versiones y evaluaciones ML',
+  ML_MANAGE: 'Preparar, entrenar y evaluar modelos',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
