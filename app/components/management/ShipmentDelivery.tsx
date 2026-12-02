@@ -47,7 +47,7 @@ export function ShipmentDelivery({ shipment, onChange }: { shipment: Shipment; o
     {canRead && shipment.shipmentCode && <button className="button button--secondary" disabled={busy} type="button" onClick={() => { void label(); }}>Descargar etiqueta QR</button>}
     {canDeliver && shipment.shipmentStatus === 'EN_TRANSITO' && <button className="button button--primary" disabled={busy} type="button" onClick={() => { void arrive(); }}>Recibir en destino</button>}
     {canDeliver && shipment.shipmentStatus === 'EN_DESTINO' && <form onSubmit={deliver}><fieldset disabled={busy}><legend>Validación presencial del receptor</legend>
-      <p>Destinatario: DNI y teléfono deben coincidir con su ficha. Un tercero autorizado presenta su DNI, nombre, teléfono y la clave recibida. Registra primero el cobro.</p>
+      <p>Destinatario: el DNI debe corresponder al destinatario y el teléfono al guardado en este envío, aunque su contacto actual haya cambiado. Un tercero autorizado presenta su DNI, nombre, teléfono y la clave recibida. Registra primero el cobro.</p>
       <label className="field"><span>DNI de quien recoge</span><input required pattern="[0-9]{8}" value={dni} onChange={(event) => setDni(event.currentTarget.value)} /></label>
       <label className="field"><span>Nombre de quien recoge</span><input required maxLength={100} value={name} onChange={(event) => setName(event.currentTarget.value)} /></label>
       <label className="field"><span>Teléfono de quien recoge</span><input required maxLength={15} value={phone} onChange={(event) => setPhone(event.currentTarget.value)} /></label>
