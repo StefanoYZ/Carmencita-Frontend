@@ -12,6 +12,7 @@ interface AdminSidebarProps {
 const navigationItems: Array<{ id: AdminSection; label: string; description: string }> = [
   { id: 'users', label: 'Usuarios', description: 'Cuentas internas' },
   { id: 'permissions', label: 'Perfiles y permisos', description: 'Accesos del sistema' },
+  { id: 'agencies', label: 'Agencias', description: 'Organización y usuarios' },
 ];
 
 function getInitials(user: AuthUser | null): string {
@@ -29,7 +30,7 @@ export function AdminSidebar({ activeSection, user, onSectionChange, onLogout }:
       </div>
 
       <nav className="admin-sidebar__nav" aria-label="Secciones de administración">
-        {navigationItems.map((item) => (
+        {navigationItems.filter((item) => item.id !== 'agencies' || user?.permissions.includes('AGENCIES_READ')).map((item) => (
           <button
             className={`sidebar-link ${activeSection === item.id ? 'sidebar-link--active' : ''}`}
             key={item.id}

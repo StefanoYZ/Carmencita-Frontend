@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-export async function mockIdentityApi(page: Page): Promise<void> {
+export async function mockIdentityApi(page: Page, options: { permissions?: string[] } = {}): Promise<void> {
   let authenticated = false;
   const user = {
     userId: 1,
@@ -8,7 +8,7 @@ export async function mockIdentityApi(page: Page): Promise<void> {
     fullName: 'Test Operator',
     agencyId: null,
     roles: ['ADMIN'],
-    permissions: ['USERS_CREATE', 'USERS_READ', 'USERS_ASSIGN_ROLE', 'ROLES_READ', 'PERMISSIONS_READ'],
+    permissions: options.permissions ?? ['USERS_CREATE', 'USERS_READ', 'USERS_ASSIGN_ROLE', 'ROLES_READ', 'PERMISSIONS_READ'],
   };
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
@@ -81,6 +81,10 @@ export async function mockIdentityApi(page: Page): Promise<void> {
           description: 'Operaciones de carga y acomodo.',
           isActive: true,
           permissions: [],
+        },
+        {
+          roleId: 4, roleName: 'DRIVER', description: 'Identidad sin acceso.',
+          isActive: true, permissions: [],
         },
       ],
       '/permissions': [

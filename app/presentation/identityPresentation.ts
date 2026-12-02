@@ -16,11 +16,16 @@ const PERMISSION_LABELS: Record<string, string> = {
   ROLES_READ: 'Consultar perfiles',
   ROLES_PERMISSIONS_MANAGE: 'Gestionar permisos',
   PERMISSIONS_READ: 'Consultar permisos',
+  AGENCIES_READ: 'Consultar agencias',
+  AGENCIES_CREATE: 'Crear agencias',
+  AGENCIES_UPDATE: 'Actualizar agencias',
+  AGENCIES_ASSIGN_ADMIN: 'Asignar administrador de agencia',
+  AGENCIES_CHANGE_STATUS: 'Activar y desactivar agencias',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions';
+export type AdminSection = 'users' | 'permissions' | 'agencies';
 
 export interface UserViewModel {
   id: number;
@@ -55,7 +60,7 @@ export function getPermissionLabel(permissionName: string): string {
 export function toUserViewModel(user: UserResponse): UserViewModel {
   return {
     id: user.userId,
-    username: user.username,
+    username: user.username || 'Sin acceso',
     fullName: user.fullName,
     phone: user.phone,
     agencyLabel: user.agencyId === null ? 'Sin agencia' : 'Agencia asignada',

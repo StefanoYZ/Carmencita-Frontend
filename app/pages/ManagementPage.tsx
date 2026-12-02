@@ -4,7 +4,7 @@ import { PermissionProfilesSection } from '../components/management/PermissionPr
 import { UserManagementSection } from '../components/management/UserManagementSection';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/apiClient';
-import { assignRoleToUser, createUser, listPermissions, listRoles, listUsers } from '../services/managementService';
+import { assignRoleToUser, listPermissions, listRoles, listUsers, updateUser } from '../services/managementService';
 import {
   type AdminSection,
   OPERATIONAL_ROLE_CODES,
@@ -12,6 +12,10 @@ import {
   toUserViewModel,
 } from '../presentation/identityPresentation';
 import type { PermissionResponse, RoleResponse, UserResponse } from '../types/identity';
+import { AgenciesPage } from './AgenciesPage';
+import { createAgencyUser, listAgencyUsers } from '../services/agenciesService';
+import { PermissionAssignments } from '../components/management/PermissionAssignments';
+import { UserEditor } from '../components/management/UserEditor';
 
 interface ManagementPageProps {
   onLogout: () => void;
@@ -39,20 +43,22 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
   const [isUpdatingRole, setIsUpdatingRole] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [editing, setEditing] = useState<UserResponse | null>(null);
 
   const canCreateUsers = Boolean(user?.permissions.includes('USERS_CREATE') && user.permissions.includes('USERS_ASSIGN_ROLE'));
   const canReadUsers = Boolean(user?.permissions.includes('USERS_READ'));
   const canAssignRoles = Boolean(user?.permissions.includes('USERS_ASSIGN_ROLE'));
-  const targetAgencyId: number | null = null;
+  const canUpdateUsers = Boolean(user?.permissions.includes('USERS_UPDATE'));
+  const [targetAgencyId, setTargetAgencyId] = useState<number | null>(user?.agencyId ?? null);
 
   const loadManagementData = useCallback(async () => {
     try {
       setIsLoading(true);
       setError('');
       const [loadedUsers, loadedRoles, loadedPermissions] = await Promise.all([
-        canReadUsers ? listUsers() : Promise.resolve([]),
-        listRoles(),
-        listPermissions(),
+        canReadUsers ? targetAgencyId === null ? listUsers() : listAgencyUsers(targetAgencyId) : Promise.resolve([]),
+        user?.permissions.includes('ROLES_READ') ? listRoles() : Promise.resolve([]),
+        user?.permissions.includes('PERMISSIONS_READ') ? listPermissions() : Promise.resolve([]),
       ]);
       setUsers(loadedUsers);
       setRoles(loadedRoles);
@@ -62,7 +68,7 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [canReadUsers]);
+  }, [canReadUsers, targetAgencyId, user?.permissions]);
 
   useEffect(() => {
     void loadManagementData();
@@ -76,7 +82,8 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
       setError('Selecciona un perfil para la cuenta.');
       return;
     }
-    if (form.password.length < 8 || form.password.length > 30) {
+    const isDriver = roles.find((role) => role.roleId === Number(form.roleId))?.roleName === 'DRIVER';
+    if (!isDriver && (form.password.length < 8 || form.password.length > 30)) {
       setError('La contraseña debe tener entre 8 y 30 caracteres.');
       return;
     }
@@ -88,7 +95,10 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
 
     try {
       setIsSaving(true);
-      await createUser({ ...form, roleId: Number(form.roleId), agencyId: targetAgencyId });
+      await createAgencyUser(targetAgencyId, {
+        fullName: form.fullName, phone: form.phone, roleId: Number(form.roleId),
+        ...(isDriver ? {} : { username: form.username, password: form.password }),
+      });
       setForm(initialForm);
       setMessage('Cuenta creada correctamente.');
       await loadManagementData();
@@ -120,6 +130,21 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
     }
   }
 
+  async function handleUserUpdate(userId: number, payload: { fullName?: string; phone?: string; password?: string; isActive?: boolean }) {
+    setIsSaving(true);
+    setError('');
+    try {
+      const updated = await updateUser(userId, payload);
+      setUsers((current) => current.map((item) => item.userId === updated.userId ? updated : item));
+      setEditing(null);
+      setMessage('Identidad actualizada correctamente.');
+    } catch (reason) {
+      setError(getApiErrorMessage(reason, 'No se pudo modificar la identidad.'));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   const displayName = user?.fullName || user?.username || 'Cuenta interna';
   const usersView = users.map(toUserViewModel);
   const rolesView = roles.map((role) => toRoleViewModel(role, permissions));
@@ -136,7 +161,15 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
         <main className="admin-content" id="contenido-principal">
           {error && <div className="alert alert--error" role="alert">{error}</div>}
           {message && <div className="alert alert--success" role="status">{message}</div>}
-          {activeSection === 'users' ? (
+          {editing && activeSection === 'users' && <UserEditor key={editing.userId} user={editing} busy={isSaving}
+            onCancel={() => setEditing(null)} onSave={(payload) => handleUserUpdate(editing.userId, payload)} />}
+          {activeSection === 'agencies' ? (
+            <AgenciesPage onSelectAgency={(agency) => {
+              setTargetAgencyId(agency.agencyId);
+              setActiveSection('users');
+              setMessage(`Contexto de agencia: ${agency.district}.`);
+            }} />
+          ) : activeSection === 'users' ? (
             <UserManagementSection
               users={canReadUsers ? usersView : []}
               form={form}
@@ -149,9 +182,17 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
               onFormChange={updateForm}
               onSubmit={handleCreateUser}
               onRoleChange={handleRoleChange}
+              onEdit={canUpdateUsers ? (id) => setEditing(users.find((item) => item.userId === id) || null) : undefined}
+              onToggleStatus={canUpdateUsers ? (id, active) => { if (!isSaving) void handleUserUpdate(id, { isActive: active }); } : undefined}
             />
           ) : (
-            <PermissionProfilesSection roles={rolesView} isLoading={isLoading} />
+            <>
+              <PermissionProfilesSection roles={rolesView} isLoading={isLoading} />
+              {user?.permissions.includes('ROLES_PERMISSIONS_MANAGE') && <PermissionAssignments
+                roles={roles} permissions={permissions}
+                onUpdate={(updated) => setRoles((current) => current.map((role) => role.roleId === updated.roleId ? updated : role))}
+              />}
+            </>
           )}
         </main>
       </div>

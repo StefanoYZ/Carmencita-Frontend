@@ -28,3 +28,7 @@ export function listRoles(): Promise<RoleResponse[]> {
 export function listPermissions(): Promise<PermissionResponse[]> {
   return request<PermissionResponse[]>('/permissions');
 }
+
+export function updateUser(userId: number, payload: { fullName?: string; phone?: string; password?: string; isActive?: boolean }): Promise<UserResponse> {
+  return request<UserResponse>(`/users/${userId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+}

@@ -17,7 +17,9 @@ export interface AuthResponse extends AccessTokenResponse {
   user: AuthUser;
 }
 
-export interface UserResponse extends AuthUser {
+export interface UserResponse extends Omit<AuthUser, 'username'> {
+  username: string | null;
+  canAuthenticate?: boolean;
   phone: string;
   isActive: boolean;
 }
@@ -35,6 +37,7 @@ export interface PermissionResponse {
   permissionName: string;
   description: string;
   isActive: boolean;
+  assignableRoles?: string[];
 }
 
 export interface UserCreatePayload {
