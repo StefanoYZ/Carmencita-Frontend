@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearAuthSession, readAccessToken, saveAuthSession } from '../../app/auth/session';
-import { ApiError, request } from '../../app/services/apiClient';
+import { ApiError, getApiErrorMessage, request, requestPublic } from '../../app/services/apiClient';
 import { logout } from '../../app/services/authService';
 import type { AuthUser } from '../../app/types/identity';
 
@@ -38,6 +38,24 @@ afterEach(() => {
 });
 
 describe('authenticated API requests', () => {
+  it('omits session credentials and renewal on public requests', async () => {
+    saveAuthSession('private-token', user);
+    const fetchMock = vi.mocked(fetch).mockResolvedValueOnce(unauthorized());
+    await expect(requestPublic('/public/quotes', { method: 'POST', body: '{}' })).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1]?.credentials).toBe('omit');
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Authorization')).toBe(false);
+    expect(readAccessToken()).toBe('private-token');
+  });
+
+  it('surfaces retry information from rate limits', async () => {
+    const response = json(429, { error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Demasiadas solicitudes.' } });
+    response.headers.set('Retry-After', '30');
+    vi.mocked(fetch).mockResolvedValueOnce(response);
+    const error = await requestPublic('/public/quotes').catch((reason: unknown) => reason);
+    expect(getApiErrorMessage(error, 'Error')).toContain('30 segundos');
+  });
+
   it('renews and retries one protected request using the HttpOnly cookie contract', async () => {
     saveAuthSession('old-token', user);
     const fetchMock = vi.mocked(fetch)

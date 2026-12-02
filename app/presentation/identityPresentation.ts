@@ -25,11 +25,13 @@ const PERMISSION_LABELS: Record<string, string> = {
   CLIENTS_CREATE: 'Registrar clientes y consultar RENIEC',
   CLIENTS_UPDATE: 'Actualizar contactos de clientes',
   DESTINATIONS_READ: 'Consultar destinos disponibles',
+  QUOTES_CREATE: 'Cotizar envíos',
+  TARIFFS_MANAGE: 'Configurar tarifas de rutas',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients';
+export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes';
 
 export interface UserViewModel {
   id: number;

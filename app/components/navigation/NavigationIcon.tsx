@@ -1,6 +1,6 @@
-interface NavigationIconProps {
-  name: 'users' | 'permissions' | 'agencies' | 'clients';
-}
+import type { AdminSection } from '../../presentation/identityPresentation';
+
+interface NavigationIconProps { name: AdminSection; }
 
 export function NavigationIcon({ name }: NavigationIconProps) {
   if (name === 'agencies') {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
 import { ManagementPage } from '../pages/ManagementPage';
+import { QuotesPage } from '../pages/QuotesPage';
 
 function getPath(): string {
   return window.location.pathname;
@@ -24,6 +25,7 @@ export function AppRouter() {
 
   useEffect(() => {
     if (isInitializing) return;
+    if (path === '/cotizar') return;
     const target = isAuthenticated ? '/admin' : '/login';
     if (window.location.pathname !== target) {
       window.history.replaceState({}, '', target);
@@ -31,6 +33,7 @@ export function AppRouter() {
     }
   }, [isAuthenticated, isInitializing, path]);
 
+  if (path === '/cotizar') return <main className="admin-content"><QuotesPage publicMode /></main>;
   if (isInitializing) return <main role="status">Verificando sesión…</main>;
 
   if (!isAuthenticated) {

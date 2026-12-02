@@ -116,6 +116,13 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return parseResponse<T>(response);
 }
 
+export async function requestPublic<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set('Accept', 'application/json');
+  if (init.body) headers.set('Content-Type', 'application/json');
+  return parseResponse<T>(await fetch(`${apiBaseUrl}${path}`, { ...init, headers, credentials: 'omit' }));
+}
+
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError && error.retryAfter) return `${error.message} Reintenta en ${error.retryAfter} segundos.`;
   return error instanceof Error ? error.message : fallback;
