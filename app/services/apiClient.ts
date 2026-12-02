@@ -39,7 +39,7 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   const token = readAccessToken();
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
-  if (init.body) headers.set('Content-Type', 'application/json');
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
   return fetch(`${apiBaseUrl}${path}`, {
@@ -122,7 +122,7 @@ export async function requestPublic<T>(path: string, init: RequestInit = {}): Pr
   const headers = new Headers(init.headers);
   headers.delete('Authorization');
   headers.set('Accept', 'application/json');
-  if (init.body) headers.set('Content-Type', 'application/json');
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   return parseResponse<T>(await fetch(`${apiBaseUrl}${path}`, { ...init, headers, credentials: 'omit' }));
 }
 

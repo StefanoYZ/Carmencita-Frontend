@@ -6,6 +6,7 @@ import { QuotesPage } from '../pages/QuotesPage';
 import { PreRegistrationPage } from '../pages/PreRegistrationPage';
 import { PublicPaymentPage } from '../pages/PublicPaymentPage';
 import { TrackingPage } from '../pages/TrackingPage';
+import { PublicClaimsPage } from '../pages/PublicClaimsPage';
 
 function getPath(): string {
   return window.location.pathname;
@@ -28,7 +29,7 @@ export function AppRouter() {
 
   useEffect(() => {
     if (isInitializing) return;
-    if (['/cotizar', '/pre-registro', '/pagar', '/tracking'].includes(path)) return;
+    if (['/cotizar', '/pre-registro', '/pagar', '/tracking', '/reclamos'].includes(path)) return;
     const target = isAuthenticated ? '/admin' : '/login';
     if (window.location.pathname !== target) {
       window.history.replaceState({}, '', target);
@@ -40,6 +41,7 @@ export function AppRouter() {
   if (path === '/pre-registro') return <main className="admin-content"><PreRegistrationPage /></main>;
   if (path === '/pagar') return <main className="admin-content"><PublicPaymentPage /></main>;
   if (path === '/tracking') return <main className="admin-content"><TrackingPage /></main>;
+  if (path === '/reclamos') return <main className="admin-content"><PublicClaimsPage /></main>;
   if (isInitializing) return <main role="status">Verificando sesión…</main>;
 
   if (!isAuthenticated) {

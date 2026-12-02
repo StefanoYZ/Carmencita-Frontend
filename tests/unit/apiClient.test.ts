@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearAuthSession, readAccessToken, saveAuthSession } from '../../app/auth/session';
-import { ApiError, getApiErrorMessage, request, requestPublic } from '../../app/services/apiClient';
+import { ApiError, getApiErrorMessage, request, requestBlob, requestPublic } from '../../app/services/apiClient';
 import { logout } from '../../app/services/authService';
 import type { AuthUser } from '../../app/types/identity';
 
@@ -38,6 +38,25 @@ afterEach(() => {
 });
 
 describe('authenticated API requests', () => {
+  it('keeps image MIME and upload-only capability but strips identity on public uploads', async () => {
+    saveAuthSession('private-token', user);
+    const fetchMock = vi.mocked(fetch).mockResolvedValueOnce(json(201, { attachmentId: 1 }));
+    await requestPublic('/public/claims/synthetic/attachments?extension=png', { method: 'POST',
+      body: new Blob(['synthetic']), headers: { 'Content-Type': 'image/png', 'X-Claim-Capability': 'synthetic-capability', Authorization: 'Bearer must-not-leave' } });
+    const init = fetchMock.mock.calls[0][1], headers = new Headers(init?.headers);
+    expect(init?.credentials).toBe('omit');
+    expect(headers.get('Content-Type')).toBe('image/png');
+    expect(headers.get('X-Claim-Capability')).toBe('synthetic-capability');
+    expect(headers.has('Authorization')).toBe(false);
+  });
+
+  it('reads authorized binary downloads without parsing them as JSON', async () => {
+    saveAuthSession('private-token', user);
+    const fetchMock = vi.mocked(fetch).mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/png' } }));
+    expect((await requestBlob('/claims/1/attachments/1')).size).toBe(3);
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get('Authorization')).toBe('Bearer private-token');
+  });
+
   it('omits session credentials and renewal on public requests', async () => {
     saveAuthSession('private-token', user);
     const fetchMock = vi.mocked(fetch).mockResolvedValueOnce(unauthorized());

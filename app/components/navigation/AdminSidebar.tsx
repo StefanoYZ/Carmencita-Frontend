@@ -19,6 +19,7 @@ const navigationItems: Array<{ id: AdminSection; label: string; description: str
   { id: 'loading', label: 'Carga y acomodo', description: 'Vehículos, órdenes y 3D' },
   { id: 'reports', label: 'Reportes', description: 'Exportación operativa' },
   { id: 'pickups', label: 'Recojos', description: 'Solicitudes externas' },
+  { id: 'claims', label: 'Reclamos', description: 'Casos, atención y evidencia' },
 ];
 
 function getInitials(user: AuthUser | null): string {
@@ -44,6 +45,7 @@ export function AdminSidebar({ activeSection, user, onSectionChange, onLogout }:
           if (item.id === 'loading') return user?.permissions.includes('LOAD_ORDERS_READ');
           if (item.id === 'reports') return user?.permissions.includes('REPORTS_EXPORT');
           if (item.id === 'pickups') return user?.permissions.some((p)=>['PICKUPS_READ','PICKUPS_MANAGE'].includes(p));
+          if (item.id === 'claims') return user?.permissions.includes('CLAIMS_READ');
           return true;
         }).map((item) => (
           <button

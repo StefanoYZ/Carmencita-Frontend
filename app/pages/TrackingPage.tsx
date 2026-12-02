@@ -19,5 +19,6 @@ export function TrackingPage() {
   </form>{error && <div role="alert">{error}</div>}
     {result && <article className="card" role="status"><h2>{result.shipmentCode}</h2><p>{result.origin} → {result.destination}</p>
       <p>Estado: {result.shipmentStatus}</p><p>Destinatario: {result.receiverName}</p></article>}
+    <p><a href={`/reclamos${result?`?codigo=${encodeURIComponent(result.shipmentCode)}`:''}`}>Registrar o consultar un reclamo</a></p>
   </section>;
 }
