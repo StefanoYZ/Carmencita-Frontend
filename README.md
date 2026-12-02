@@ -11,6 +11,11 @@ Las páginas públicas y el área interna se cargan bajo demanda mediante
 `React.lazy`/`Suspense`; tracking no descarga los módulos de gestión/carga/ML.
 Dentro del área interna, cada módulo también se solicita al abrirlo: acceder a
 Usuarios no descarga carga 3D, envíos, reclamos ni reportes.
+
+El panel de evaluación de carga muestra el modelo supervisado CART y sus
+comparaciones pareadas. Permite registrar un benchmark JSON anonimizado con
+paquetes ofrecidos y baseline manual independiente; no certifica como real un
+conjunto sintético ni autoriza retirar el motor anterior por pasar pruebas.
 Esto reduce transferencia inicial, no acredita por sí solo ahorro energético o
 carbono. Se conserva la preferencia de movimiento reducido y no hay polling
 periódico de formularios, salud o modelos.
