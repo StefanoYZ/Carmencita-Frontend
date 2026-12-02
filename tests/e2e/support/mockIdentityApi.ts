@@ -1,29 +1,49 @@
 import type { Page } from '@playwright/test';
 
 export async function mockIdentityApi(page: Page): Promise<void> {
+  let authenticated = false;
+  const user = {
+    userId: 1,
+    username: 'operator',
+    fullName: 'Test Operator',
+    agencyId: null,
+    roles: ['ADMIN'],
+    permissions: ['USERS_CREATE', 'USERS_READ', 'USERS_ASSIGN_ROLE', 'ROLES_READ', 'PERMISSIONS_READ'],
+  };
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^.*\/api\/v1/, '');
 
     if (path === '/auth/login' && request.method() === 'POST') {
+      authenticated = true;
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           accessToken: 'e2e-token',
           tokenType: 'Bearer',
-          expiresIn: 900,
-          user: {
-            userId: 1,
-            username: 'operator',
-            fullName: 'Test Operator',
-            agencyId: null,
-            roles: ['ADMIN'],
-            permissions: ['USERS_CREATE', 'USERS_READ', 'USERS_ASSIGN_ROLE', 'ROLES_READ', 'PERMISSIONS_READ'],
-          },
+          expiresIn: 600,
+          user,
         }),
       });
+      return;
+    }
+
+    if (path === '/auth/refresh' || path === '/auth/me') {
+      await route.fulfill({
+        status: authenticated ? 200 : 401,
+        contentType: 'application/json',
+        body: JSON.stringify(authenticated
+          ? path === '/auth/me' ? { user } : { accessToken: 'renewed-e2e-token', tokenType: 'Bearer', expiresIn: 600 }
+          : { error: { code: 'AUTHENTICATION_REQUIRED', message: 'Sin sesión.' } }),
+      });
+      return;
+    }
+
+    if (path === '/auth/logout') {
+      authenticated = false;
+      await route.fulfill({ status: 204 });
       return;
     }
 
@@ -114,6 +134,9 @@ export async function mockIdentityApi(page: Page): Promise<void> {
       return;
     }
 
-    await route.continue();
+    await route.fulfill({
+      status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'RESOURCE_NOT_FOUND', message: 'Ruta no simulada.' } }),
+    });
   });
 }

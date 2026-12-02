@@ -7,10 +7,13 @@ export interface AuthUser {
   permissions: string[];
 }
 
-export interface AuthResponse {
+export interface AccessTokenResponse {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
+}
+
+export interface AuthResponse extends AccessTokenResponse {
   user: AuthUser;
 }
 
