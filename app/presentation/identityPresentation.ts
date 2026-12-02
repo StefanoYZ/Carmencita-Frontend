@@ -31,6 +31,8 @@ const PERMISSION_LABELS: Record<string, string> = {
   SHIPMENTS_CREATE: 'Admitir envíos',
   SHIPMENTS_UPDATE: 'Corregir envíos',
   SHIPMENTS_CANCEL: 'Anular pre-registros',
+  PAYMENTS_READ: 'Consultar intentos de pago',
+  PAYMENTS_CREATE: 'Registrar cobros y conciliar pagos',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;

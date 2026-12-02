@@ -39,7 +39,7 @@ test('envío real: pre-registro público, admisión y nuevo envío presencial co
   await page.getByRole('button', { name: 'Admitir pre-registro', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Pre-registro admitido.');
   await expect(page.getByRole('heading', { name: /^L[0-9]+$/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Nuevo envío contraentrega' }).click();
+  await page.getByRole('button', { name: 'Nuevo envío', exact: true }).click();
   await page.getByLabel('Documento del remitente', { exact: true }).fill(docs[0]);
   await page.getByRole('button', { name: 'Buscar remitente', exact: true }).click();
   await expect(page.getByText(/Persona sintética 0 ·/)).toBeVisible();

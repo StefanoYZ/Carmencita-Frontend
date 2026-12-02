@@ -51,7 +51,15 @@ No usar credenciales productivas; sin credenciales explícitas se omite la prueb
 
 ## Alcance pendiente
 
-- Agencias y creación contextual de usuarios, además de los módulos comerciales.
+- Implementados y verificados localmente: agencias y usuarios contextuales,
+  clientes/destinos, cotización y tarifas, pre-registro/admisión de envíos y registro de cobros.
+- Rutas públicas: `/cotizar`, `/pre-registro` y `/pagar`. El checkout está
+  deshabilitado por defecto y no simula aprobaciones; el SDK externo solo se
+  carga al existir configuración explícita de pruebas en Backend.
+- Los tests de proveedor/tokenización usan dobles. Las pruebas de navegador con
+  API real solo registran cobros sintéticos en la base local.
+- Comprobantes, tracking/entrega, carga/ML, reportes, recojos, asistente y reclamos
+  siguen pendientes de sus incrementos.
 - Autorización final de cada operación en el servidor; la interfaz no es frontera de seguridad.
 - Revisión de vulnerabilidades heredadas del tooling antes de una liberación.
 - Ningún despliegue cloud está autorizado en esta etapa.
