@@ -18,6 +18,7 @@ import { PermissionAssignments } from '../components/management/PermissionAssign
 import { UserEditor } from '../components/management/UserEditor';
 import { ClientsPage } from './ClientsPage';
 import { QuotesPage } from './QuotesPage';
+import { ShipmentsPage } from './ShipmentsPage';
 
 interface ManagementPageProps {
   onLogout: () => void;
@@ -165,7 +166,7 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
           {message && <div className="alert alert--success" role="status">{message}</div>}
           {editing && activeSection === 'users' && <UserEditor key={editing.userId} user={editing} busy={isSaving}
             onCancel={() => setEditing(null)} onSave={(payload) => handleUserUpdate(editing.userId, payload)} />}
-          {activeSection === 'quotes' ? <QuotesPage /> : activeSection === 'clients' ? <ClientsPage /> : activeSection === 'agencies' ? (
+          {activeSection === 'shipments' ? <ShipmentsPage /> : activeSection === 'quotes' ? <QuotesPage /> : activeSection === 'clients' ? <ClientsPage /> : activeSection === 'agencies' ? (
             <AgenciesPage onSelectAgency={(agency) => {
               setTargetAgencyId(agency.agencyId);
               setActiveSection('users');

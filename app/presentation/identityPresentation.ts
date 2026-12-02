@@ -27,11 +27,15 @@ const PERMISSION_LABELS: Record<string, string> = {
   DESTINATIONS_READ: 'Consultar destinos disponibles',
   QUOTES_CREATE: 'Cotizar envíos',
   TARIFFS_MANAGE: 'Configurar tarifas de rutas',
+  SHIPMENTS_READ: 'Consultar envíos autorizados',
+  SHIPMENTS_CREATE: 'Admitir envíos',
+  SHIPMENTS_UPDATE: 'Corregir envíos',
+  SHIPMENTS_CANCEL: 'Anular pre-registros',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes';
+export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments';
 
 export interface UserViewModel {
   id: number;
