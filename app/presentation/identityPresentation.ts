@@ -36,11 +36,15 @@ const PERMISSION_LABELS: Record<string, string> = {
   RECEIPTS_READ: 'Consultar y descargar comprobantes',
   RECEIPTS_ISSUE: 'Solicitar emisión de comprobantes',
   DELIVERIES_CREATE: 'Recibir y entregar envíos en destino',
+  LOAD_ORDERS_READ: 'Consultar órdenes de carga',
+  LOAD_ORDERS_MANAGE: 'Gestionar carga y salida',
+  LOAD_TRAIN: 'Registrar correcciones de entrenamiento',
+  TRUCKS_MANAGE: 'Administrar vehículos',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments';
+export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments' | 'loading';
 
 export interface UserViewModel {
   id: number;
