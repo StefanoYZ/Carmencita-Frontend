@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
-import { ManagementPage } from '../pages/ManagementPage';
-import { QuotesPage } from '../pages/QuotesPage';
-import { PreRegistrationPage } from '../pages/PreRegistrationPage';
-import { PublicPaymentPage } from '../pages/PublicPaymentPage';
-import { TrackingPage } from '../pages/TrackingPage';
-import { PublicClaimsPage } from '../pages/PublicClaimsPage';
+const ManagementPage = lazy(() => import('../pages/ManagementPage').then((m) => ({ default: m.ManagementPage })));
+const QuotesPage = lazy(() => import('../pages/QuotesPage').then((m) => ({ default: m.QuotesPage })));
+const PreRegistrationPage = lazy(() => import('../pages/PreRegistrationPage').then((m) => ({ default: m.PreRegistrationPage })));
+const PublicPaymentPage = lazy(() => import('../pages/PublicPaymentPage').then((m) => ({ default: m.PublicPaymentPage })));
+const TrackingPage = lazy(() => import('../pages/TrackingPage').then((m) => ({ default: m.TrackingPage })));
+const PublicClaimsPage = lazy(() => import('../pages/PublicClaimsPage').then((m) => ({ default: m.PublicClaimsPage })));
 
 function getPath(): string {
   return window.location.pathname;
 }
 
-export function AppRouter() {
+function RoutedApplication() {
   const { isAuthenticated, isInitializing, logout } = useAuth();
   const [path, setPath] = useState(getPath);
 
@@ -49,4 +49,8 @@ export function AppRouter() {
   }
 
   return <ManagementPage onLogout={() => { void logout().catch(() => undefined); }} />;
+}
+
+export function AppRouter() {
+  return <Suspense fallback={<main role="status">Cargando la vista solicitada…</main>}><RoutedApplication /></Suspense>;
 }
