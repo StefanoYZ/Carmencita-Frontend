@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { TariffManagement } from '../components/management/TariffManagement';
+import { CargoFields } from '../components/management/CargoFields';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/apiClient';
 import { calculateQuote, quoteDestinations } from '../services/quotesService';
@@ -23,8 +24,8 @@ export function QuotesPage({ publicMode = false }: { publicMode?: boolean }) {
     return () => { cancelled = true; };
   }, []);
 
-  function change<K extends keyof QuoteInput>(key: K, value: QuoteInput[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
+  function change(patch: Partial<QuoteInput>) {
+    setForm((current) => ({ ...current, ...patch }));
     setQuote(null);
     setError('');
   }
@@ -44,17 +45,7 @@ export function QuotesPage({ publicMode = false }: { publicMode?: boolean }) {
     <article className="card"><h2>Ruta y carga</h2>
       <form onSubmit={submit}><fieldset disabled={busy} className="form-grid">
         <legend>Datos para cotizar</legend>
-        {([['originAgencyId', 'Agencia de origen'], ['destinationAgencyId', 'Agencia de destino']] as const).map(([key, label]) =>
-          <label className="field" key={key}><span>{label}</span><select required value={form[key] || ''} onChange={(event) => change(key, Number(event.currentTarget.value))}>
-            <option value="">Seleccionar agencia</option>
-            {destinations.map((destination) => <option key={destination.agencyId} value={destination.agencyId}>{destination.district} ({destination.agencyCode})</option>)}
-          </select></label>)}
-        {([['weightKg', 'Peso (kg)'], ['lengthCm', 'Largo (cm)'], ['widthCm', 'Ancho (cm)'], ['heightCm', 'Alto (cm)']] as const).map(([key, label]) =>
-          <label className="field" key={key}><span>{label}</span><input type="number" required min="0.01" max={key === 'weightKg' ? '9999.99' : '999.99'} step="0.01"
-            value={form[key]} onChange={(event) => change(key, event.currentTarget.value)} /></label>)}
-        <label className="field"><span>Fragilidad</span><select value={form.fragility} onChange={(event) => change('fragility', event.currentTarget.value as QuoteInput['fragility'])}>
-          <option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option>
-        </select></label>
+        <CargoFields value={form} destinations={destinations} onChange={change} />
         <button className="button button--primary" type="submit">Calcular cotización</button>
       </fieldset></form>
     </article>
@@ -66,6 +57,6 @@ export function QuotesPage({ publicMode = false }: { publicMode?: boolean }) {
       <p>Tarifa versión {quote.tariffVersion} · Volumen {quote.volumeM3} m³</p>
     </article>}
     {canManageTariffs && <TariffManagement originAgencyId={form.originAgencyId} destinationAgencyId={form.destinationAgencyId} onChange={() => setQuote(null)} />}
-    {publicMode && <a href="/login">Acceso del personal</a>}
+    {publicMode && <p><a href="/pre-registro">Iniciar pre-registro</a> · <a href="/login">Acceso del personal</a></p>}
   </section>;
 }
