@@ -41,7 +41,7 @@ describe('authenticated API requests', () => {
   it('omits session credentials and renewal on public requests', async () => {
     saveAuthSession('private-token', user);
     const fetchMock = vi.mocked(fetch).mockResolvedValueOnce(unauthorized());
-    await expect(requestPublic('/public/quotes', { method: 'POST', body: '{}' })).rejects.toBeInstanceOf(ApiError);
+    await expect(requestPublic('/public/quotes', { method: 'POST', body: '{}', headers: { Authorization: 'Bearer accidental-private-token' } })).rejects.toBeInstanceOf(ApiError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][1]?.credentials).toBe('omit');
     expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Authorization')).toBe(false);

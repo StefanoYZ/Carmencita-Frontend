@@ -55,6 +55,7 @@ export function PreRegistrationPage() {
       <p>Vence: {new Date(result.expiresAt).toLocaleString('es-PE')}</p>
       <p>Total cotizado: S/ {Number(result.total).toFixed(2)}</p>
       <p>Conserva tu clave de entrega elegida. No se muestra ni devuelve en las consultas.</p>
+      {collectionMode === 'ORIGIN' && <p><a href={`/pagar?codigo=${encodeURIComponent(result.preRegistrationCode)}`}>Consultar pago online o completar en agencia</a></p>}
       <button className="button button--secondary" type="button" onClick={reset}>Crear otro pre-registro</button>
     </article> : <form onSubmit={submit} className="card">
       <fieldset disabled={busy}>

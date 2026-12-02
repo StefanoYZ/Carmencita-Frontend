@@ -118,6 +118,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 
 export async function requestPublic<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
+  headers.delete('Authorization');
   headers.set('Accept', 'application/json');
   if (init.body) headers.set('Content-Type', 'application/json');
   return parseResponse<T>(await fetch(`${apiBaseUrl}${path}`, { ...init, headers, credentials: 'omit' }));

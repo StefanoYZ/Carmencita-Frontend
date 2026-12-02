@@ -2,6 +2,7 @@ import { request, requestPublic } from './apiClient';
 import type { ClientInput, PreRegistrationResult, Shipment, ShipmentCargo } from '../types/shipments';
 
 export const listShipments = (offset = 0) => request<Shipment[]>(`/shipments?offset=${offset}&limit=50`);
+export const getShipment = (id: number) => request<Shipment>(`/shipments/${id}`);
 export const registerCashOnDelivery = (input: ShipmentCargo & {
   senderClientId: number; receiverClientId: number; requestKey: string; deliveryPin: string; collectionMode: 'DESTINATION';
 }) => request<Shipment>('/shipments/cash-on-delivery', { method: 'POST', body: JSON.stringify(input) });
