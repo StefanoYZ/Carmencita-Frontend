@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AdminSidebar } from '../components/navigation/AdminSidebar';
 import { PermissionProfilesSection } from '../components/management/PermissionProfilesSection';
 import { UserManagementSection } from '../components/management/UserManagementSection';
@@ -12,17 +12,17 @@ import {
   toUserViewModel,
 } from '../presentation/identityPresentation';
 import type { PermissionResponse, RoleResponse, UserResponse } from '../types/identity';
-import { AgenciesPage } from './AgenciesPage';
 import { createAgencyUser, listAgencyUsers } from '../services/agenciesService';
 import { PermissionAssignments } from '../components/management/PermissionAssignments';
 import { UserEditor } from '../components/management/UserEditor';
-import { ClientsPage } from './ClientsPage';
-import { QuotesPage } from './QuotesPage';
-import { ShipmentsPage } from './ShipmentsPage';
-import { LoadingPage } from './LoadingPage';
-import { ReportsPage } from './ReportsPage';
-import { PickupsPage } from './PickupsPage';
-import { ClaimsPage } from './ClaimsPage';
+const AgenciesPage = lazy(() => import('./AgenciesPage').then((m) => ({ default: m.AgenciesPage })));
+const ClientsPage = lazy(() => import('./ClientsPage').then((m) => ({ default: m.ClientsPage })));
+const QuotesPage = lazy(() => import('./QuotesPage').then((m) => ({ default: m.QuotesPage })));
+const ShipmentsPage = lazy(() => import('./ShipmentsPage').then((m) => ({ default: m.ShipmentsPage })));
+const LoadingPage = lazy(() => import('./LoadingPage').then((m) => ({ default: m.LoadingPage })));
+const ReportsPage = lazy(() => import('./ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const PickupsPage = lazy(() => import('./PickupsPage').then((m) => ({ default: m.PickupsPage })));
+const ClaimsPage = lazy(() => import('./ClaimsPage').then((m) => ({ default: m.ClaimsPage })));
 
 interface ManagementPageProps {
   onLogout: () => void;
@@ -170,6 +170,7 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
           {message && <div className="alert alert--success" role="status">{message}</div>}
           {editing && activeSection === 'users' && <UserEditor key={editing.userId} user={editing} busy={isSaving}
             onCancel={() => setEditing(null)} onSave={(payload) => handleUserUpdate(editing.userId, payload)} />}
+          <Suspense fallback={<p role="status">Cargando el módulo solicitado…</p>}>
           {activeSection === 'claims' ? <ClaimsPage /> : activeSection === 'pickups' ? <PickupsPage /> : activeSection === 'reports' ? <ReportsPage /> : activeSection === 'loading' ? <LoadingPage /> : activeSection === 'shipments' ? <ShipmentsPage /> : activeSection === 'quotes' ? <QuotesPage /> : activeSection === 'clients' ? <ClientsPage /> : activeSection === 'agencies' ? (
             <AgenciesPage onSelectAgency={(agency) => {
               setTargetAgencyId(agency.agencyId);
@@ -201,6 +202,7 @@ export function ManagementPage({ onLogout }: ManagementPageProps) {
               />}
             </>
           )}
+          </Suspense>
         </main>
       </div>
     </div>

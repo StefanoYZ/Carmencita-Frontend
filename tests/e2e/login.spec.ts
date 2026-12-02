@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { mockIdentityApi } from './support/mockIdentityApi';
 
 test('permite iniciar sesión con la respuesta camelCase del backend', async ({ page }) => {
+  const modules: string[] = [];
+  page.on('request', (request) => { modules.push(request.url()); });
   await mockIdentityApi(page);
   await page.addInitScript(() => sessionStorage.clear());
   await page.goto('/login');
@@ -15,6 +17,7 @@ test('permite iniciar sesión con la respuesta camelCase del backend', async ({ 
 
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible();
+  expect(modules.some((url) => /LoadingPage|ClaimsPage|ShipmentsPage|ReportsPage/.test(url))).toBe(false);
 });
 
 test('permite introducir una contraseña larga del administrador', async ({ page }) => {
