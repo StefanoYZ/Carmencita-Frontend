@@ -8,7 +8,7 @@ function getPath(): string {
 }
 
 export function AppRouter() {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, isInitializing, logout } = useAuth();
   const [path, setPath] = useState(getPath);
 
   useEffect(() => {
@@ -22,15 +22,20 @@ export function AppRouter() {
     setPath(to);
   }
 
+  useEffect(() => {
+    if (isInitializing) return;
+    const target = isAuthenticated ? '/admin' : '/login';
+    if (window.location.pathname !== target) {
+      window.history.replaceState({}, '', target);
+      setPath(target);
+    }
+  }, [isAuthenticated, isInitializing, path]);
+
+  if (isInitializing) return <main role="status">Verificando sesión…</main>;
+
   if (!isAuthenticated) {
-    if (path !== '/login') navigate('/login');
     return <LoginPage onSuccess={() => navigate('/admin')} />;
   }
 
-  if (path !== '/admin') {
-    if (path !== '/login') navigate('/admin');
-    return <ManagementPage onLogout={async () => { await logout(); navigate('/login'); }} />;
-  }
-
-  return <ManagementPage onLogout={async () => { await logout(); navigate('/login'); }} />;
+  return <ManagementPage onLogout={() => { void logout().catch(() => undefined); }} />;
 }

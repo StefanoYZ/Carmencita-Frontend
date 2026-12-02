@@ -80,7 +80,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 autoComplete="current-password"
                 name="password"
                 type="password"
-                maxLength={30}
+                maxLength={128}
                 value={password}
                 onChange={(event) => setPassword(event.currentTarget.value)}
                 placeholder="Ingresa tu contraseña"
