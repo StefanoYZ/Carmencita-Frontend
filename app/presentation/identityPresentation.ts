@@ -45,11 +45,14 @@ const PERMISSION_LABELS: Record<string, string> = {
   REPORTS_EXPORT: 'Exportar reportes operativos',
   PICKUPS_READ: 'Consultar recojos de agencia',
   PICKUPS_MANAGE: 'Registrar y actualizar recojos',
+  CLAIMS_READ: 'Consultar reclamos y evidencias',
+  CLAIMS_MANAGE: 'Atender reclamos y resoluciones',
+  CLAIMS_VERIFY: 'Verificar compensaciones independientemente',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments' | 'loading' | 'reports' | 'pickups';
+export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments' | 'loading' | 'reports' | 'pickups' | 'claims';
 
 export interface UserViewModel {
   id: number;
