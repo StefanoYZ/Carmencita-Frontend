@@ -42,11 +42,12 @@ const PERMISSION_LABELS: Record<string, string> = {
   TRUCKS_MANAGE: 'Administrar vehículos',
   ML_READ: 'Consultar versiones y evaluaciones ML',
   ML_MANAGE: 'Preparar, entrenar y evaluar modelos',
+  REPORTS_EXPORT: 'Exportar reportes operativos',
 };
 
 export const OPERATIONAL_ROLE_CODES = ['SECRETARY', 'LOADER', 'DRIVER'] as const;
 
-export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments' | 'loading';
+export type AdminSection = 'users' | 'permissions' | 'agencies' | 'clients' | 'quotes' | 'shipments' | 'loading' | 'reports';
 
 export interface UserViewModel {
   id: number;
