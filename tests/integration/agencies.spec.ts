@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+
+test('agencia real: alta inactiva, administrador, activación y conductor contextual', async ({ page }) => {
+  const username = process.env.IDENTITY_TEST_USERNAME;
+  const password = process.env.IDENTITY_TEST_PASSWORD;
+  test.skip(!username || !password, 'Requires explicitly provided local integration credentials.');
+  const suffix = Date.now().toString().slice(-9);
+  await page.goto('/login');
+  await page.getByLabel('Usuario', { exact: true }).fill(username!);
+  await page.getByLabel('Contraseña', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await page.getByRole('button', { name: /^Agencias/ }).click();
+  await page.getByLabel('Distrito', { exact: true }).fill(`Prueba ${suffix}`);
+  await page.getByLabel('Teléfono de agencia').fill('000000000');
+  await page.getByRole('button', { name: 'Crear agencia', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Activar agencia', exact: true })).toBeDisabled();
+  await page.getByLabel('Usuario del administrador').fill(`synthetic${suffix}`);
+  await page.getByLabel('Nombre del administrador').fill('Administración sintética');
+  await page.getByLabel('Teléfono del administrador').fill(`000${suffix}`);
+  await page.getByLabel('Contraseña del administrador').fill('SyntheticBrowserPassword123');
+  await page.getByRole('button', { name: 'Asignar administrador', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Reemplazar administrador', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Activar agencia', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Desactivar agencia', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Administrar usuarios de esta agencia' }).click();
+  await page.getByLabel('Perfil para la nueva cuenta').selectOption({ label: 'Conductor' });
+  await page.getByLabel('Nombre completo', { exact: true }).fill(`Conductor sintético ${suffix}`);
+  await page.getByLabel('Teléfono', { exact: true }).fill(`001${suffix}`);
+  await expect(page.getByLabel('Contraseña', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await expect(page.getByRole('cell', { name: `Conductor sintético ${suffix}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Sin acceso', exact: true })).toBeVisible();
+});

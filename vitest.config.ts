@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['app/**/*.test.{ts,tsx}'],
+    env: { VITE_API_BASE_URL: '/api/v1' },
+    include: ['tests/unit/**/*.test.{ts,tsx}'],
   },
 });
